@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Armadilo QR Generator</title>
+<style>
+  :root {
+    --bg: #fafafa;
+    --surface: #ffffff;
+    --text: #1a1a1a;
+    --muted: #6b6b6b;
+    --accent: #f97316;
+    --accent-hover: #ea580c;
+    --border: #e5e5e5;
+    --input-bg: #fafafa;
+    --secondary-bg: #fafafa;
+    --secondary-hover: #f0f0f0;
+    --radius: 12px;
+  }
+
+  html[data-theme="dark"] {
+    --bg: #121212;
+    --surface: #1e1e1e;
+    --text: #f5f5f5;
+    --muted: #a3a3a3;
+    --accent: #f97316;
+    --accent-hover: #fb923c;
+    --border: #333333;
+    --input-bg: #2a2a2a;
+    --secondary-bg: #2a2a2a;
+    --secondary-hover: #3a3a3a;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.5;
+    transition: background-color 200ms ease, color 200ms ease;
+  }
+
+  .app {
+    width: 100%;
+    max-width: 420px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px 24px;
+    transition: background-color 200ms ease, border-color 200ms ease;
+  }
+
+  .header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  h1 {
+    margin: 0 0 4px;
+    font-size: 1.35rem;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+  }
+
+  .sub {
+    margin: 0 0 20px;
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+
+  .theme-toggle {
+    flex: 0 0 auto;
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    background: var(--secondary-bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 150ms ease;
+  }
+
+  .theme-toggle:hover {
+    background: var(--secondary-hover);
+  }
+
+  .theme-toggle:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .theme-toggle svg[hidden] {
+    display: none;
+  }
+
+  .theme-toggle svg {
+    width: 20px;
+    height: 20px;
+    display: block;
+  }
+
+  label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 0.875rem;
+    font-weight: 550;
+  }
+
+  input[type="text"] {
+    width: 100%;
+    padding: 12px 14px;
+    font-size: 1rem;
+    font-family: inherit;
+    color: var(--text);
+    background: var(--input-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    outline: none;
+    transition: border-color 150ms ease;
+  }
+
+  input[type="text"]:focus {
+    border-color: var(--accent);
+  }
+
+  .actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 14px;
+  }
+
+  button.btn-primary,
+  button.btn-secondary {
+    flex: 1;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    font-family: inherit;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 150ms ease, opacity 150ms ease;
+  }
+
+  button.btn-primary:focus-visible,
+  button.btn-secondary:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #ffffff;
+  }
+
+  .btn-primary:hover {
+    background: var(--accent-hover);
+  }
+
+  .btn-secondary {
+    background: var(--secondary-bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+
+  .btn-secondary:hover {
+    background: var(--secondary-hover);
+  }
+
+  button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .qr-area {
+    margin-top: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .qr-box {
+    width: 200px;
+    height: 200px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px;
+  }
+
+  .qr-box svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .qr-placeholder {
+    font-size: 0.8rem;
+    color: #6b6b6b;
+    text-align: center;
+    padding: 0 8px;
+  }
+
+  .status {
+    min-height: 1.2em;
+    font-size: 0.8rem;
+    color: var(--muted);
+    text-align: center;
+  }
+
+  .status.error {
+    color: #dc2626;
+  }
+
+  .note {
+    margin-top: 14px;
+    font-size: 0.75rem;
+    color: var(--muted);
+    text-align: center;
+    line-height: 1.4;
+  }
+
+  .credit {
+    margin: 10px 0 0;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--muted);
+    text-align: center;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      transition: none !important;
+    }
+  }
+</style>
+</head>
+<body>
+<main class="app">
+  <div class="header">
+    <div>
+      <h1>Armadilo QR Generator</h1>
+      <p class="sub">Ubah URL atau teks apa pun menjadi QR code.</p>
+    </div>
+    <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Aktifkan mode gelap">
+      <svg id="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="4"></circle>
+        <line x1="12" y1="2" x2="12" y2="4"></line>
+        <line x1="12" y1="20" x2="12" y2="22"></line>
+        <line x1="4.93" y1="4.93" x2="6.34" y2="6.34"></line>
+        <line x1="17.66" y1="17.66" x2="19.07" y2="19.07"></line>
+        <line x1="2" y1="12" x2="4" y2="12"></line>
+        <line x1="20" y1="12" x2="22" y2="12"></line>
+        <line x1="4.93" y1="19.07" x2="6.34" y2="17.66"></line>
+        <line x1="17.66" y1="6.34" x2="19.07" y2="4.93"></line>
+      </svg>
+      <svg id="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+      </svg>
+    </button>
+  </div>
+
+  <label for="input-text">URL atau teks</label>
+  <input id="input-text" type="text" placeholder="https://contoh.com" autocomplete="off" spellcheck="false">
+
+  <div class="actions">
+    <button id="btn-generate" class="btn-primary" type="button">Generate</button>
+    <button id="btn-download" class="btn-secondary" type="button" disabled>Unduh PNG</button>
+  </div>
+
+  <div class="qr-area">
+    <div id="qr-box" class="qr-box">
+      <span class="qr-placeholder">QR akan muncul di sini</span>
+    </div>
+    <p id="status" class="status" role="status" aria-live="polite"></p>
+  </div>
+
+  <p class="note">QR dibuat di browser kamu. Tidak ada data yang dikirim ke server.</p>
+  <p class="credit">Created by Tomi Armadilo x DeepSeek</p>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  var inputEl = document.getElementById("input-text");
+  var btnGenerate = document.getElementById("btn-generate");
+  var btnDownload = document.getElementById("btn-download");
+  var qrBox = document.getElementById("qr-box");
+  var statusEl = document.getElementById("status");
+  var themeToggle = document.getElementById("theme-toggle");
+  var iconSun = document.getElementById("icon-sun");
+  var iconMoon = document.getElementById("icon-moon");
+
+  var currentQr = null;
+  var currentSvgEl = null;
+
+  function setStatus(message, isError) {
+    statusEl.textContent = message || "";
+    statusEl.className = "status" + (isError ? " error" : "");
+  }
+
+  function applyTheme(theme) {
+    if (theme === "dark") {
+      document.documentElement.setAttribute("data-theme", "dark");
+      iconSun.hidden = true;
+      iconMoon.hidden = false;
+      themeToggle.setAttribute("aria-label", "Aktifkan mode terang");
+    } else {
+      document.documentElement.removeAttribute("data-theme");
+      iconSun.hidden = false;
+      iconMoon.hidden = true;
+      themeToggle.setAttribute("aria-label", "Aktifkan mode gelap");
+    }
+  }
+
+  function saveTheme(theme) {
+    try {
+      localStorage.setItem("armadilo-theme", theme);
+    } catch (err) {
+      // Penyimpanan tidak tersedia, tema tetap berlaku untuk sesi ini.
+    }
+  }
+
+  function loadTheme() {
+    var saved = null;
+    try {
+      saved = localStorage.getItem("armadilo-theme");
+    } catch (err) {
+      saved = null;
+    }
+    if (saved === "dark" || saved === "light") {
+      return saved;
+    }
+    try {
+      if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        return "dark";
+      }
+    } catch (err) {
+      // Abaikan, pakai terang.
+    }
+    return "light";
+  }
+
+  function toggleTheme() {
+    var isDark = document.documentElement.getAttribute("data-theme") === "dark";
+    var next = isDark ? "light" : "dark";
+    applyTheme(next);
+    saveTheme(next);
+  }
+
+  function clearQr() {
+    currentQr = null;
+    currentSvgEl = null;
+    btnDownload.disabled = true;
+    qrBox.innerHTML = "";
+    var placeholder = document.createElement("span");
+    placeholder.className = "qr-placeholder";
+    placeholder.textContent = "QR akan muncul di sini";
+    qrBox.appendChild(placeholder);
+  }
+
+  function isProbablyUrl(text) {
+    return /^https?:\/\/\S+/i.test(text.trim());
+  }
+
+  function generate() {
+    var text = inputEl.value;
+
+    if (text.trim() === "") {
+      setStatus("Masukkan URL atau teks dulu.", true);
+      clearQr();
+      return;
+    }
+
+    if (typeof qrcode !== "function") {
+      setStatus("Library QR gagal dimuat. Periksa koneksi internet lalu muat ulang halaman.", true);
+      clearQr();
+      return;
+    }
+
+    var qr;
+    try {
+      qr = qrcode(0, "M");
+      qr.addData(text);
+      qr.make();
+    } catch (err) {
+      setStatus("Teks terlalu panjang untuk dibuat QR. Coba persingkat.", true);
+      clearQr();
+      return;
+    }
+
+    var svgString;
+    try {
+      svgString = qr.createSvgTag({ cellSize: 4, margin: 8, scalable: true });
+    } catch (err) {
+      setStatus("Gagal membuat tampilan QR.", true);
+      clearQr();
+      return;
+    }
+
+    qrBox.innerHTML = svgString;
+    currentSvgEl = qrBox.querySelector("svg");
+    currentQr = qr;
+
+    if (currentSvgEl) {
+      currentSvgEl.setAttribute("role", "img");
+      currentSvgEl.setAttribute("aria-label", "QR code untuk " + text.slice(0, 80));
+    }
+
+    btnDownload.disabled = false;
+
+    if (!isProbablyUrl(text)) {
+      setStatus("Teks ini bukan URL yang diawali http:// atau https://. QR tetap dibuat.");
+    } else {
+      setStatus("QR siap. Klik Unduh PNG untuk menyimpan.");
+    }
+  }
+
+  function downloadPng() {
+    if (!currentSvgEl || !currentQr) {
+      return;
+    }
+
+    var size = 512;
+    var canvas = document.createElement("canvas");
+    canvas.width = size;
+    canvas.height = size;
+    var ctx = canvas.getContext("2d");
+
+    if (!ctx) {
+      setStatus("Browser tidak mendukung canvas untuk unduh PNG.", true);
+      return;
+    }
+
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, size, size);
+
+    var serializer = new XMLSerializer();
+    var svgText = serializer.serializeToString(currentSvgEl);
+    var svgBlob = new Blob([svgText], { type: "image/svg+xml;charset=utf-8" });
+    var url = URL.createObjectURL(svgBlob);
+
+    var img = new Image();
+    img.onload = function () {
+      try {
+        ctx.drawImage(img, 0, 0, size, size);
+        URL.revokeObjectURL(url);
+
+        var pngUrl = canvas.toDataURL("image/png");
+        var link = document.createElement("a");
+        link.href = pngUrl;
+        link.download = "qr-code.png";
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+
+        setStatus("PNG diunduh.");
+      } catch (err) {
+        URL.revokeObjectURL(url);
+        setStatus("Gagal mengunduh PNG. Coba lagi.", true);
+      }
+    };
+
+    img.onerror = function () {
+      URL.revokeObjectURL(url);
+      setStatus("Gagal memuat gambar QR untuk diunduh.", true);
+    };
+
+    img.src = url;
+  }
+
+  applyTheme(loadTheme());
+
+  btnGenerate.addEventListener("click", generate);
+  btnDownload.addEventListener("click", downloadPng);
+  themeToggle.addEventListener("click", toggleTheme);
+
+  inputEl.addEventListener("keydown", function (event) {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      generate();
+    }
+  });
+
+  clearQr();
+})();
+</script>
+</body>
+</html>
