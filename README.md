@@ -2,7 +2,7 @@
 
 A minimalist, browser-based QR code generator. Turn any URL or text into a scannable QR code in one click, then download it as a PNG. Everything runs locally in your browser, so no data is sent to any server.
 
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-Open%20App-f97316?style=for-the-badge)](https://USERNAME.github.io/armadilo-qr/)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Open%20App-f97316?style=for-the-badge)](https://tomiarmadilo-dotcom.github.io/armadilo-qr/)
 
 ## Features
 
@@ -37,4 +37,6 @@ No build step is needed.
 2. Open `index.html` in any modern browser.
 
 Or serve it with a simple local server:
+
 ```bash
+python3 -m http.server 8000
